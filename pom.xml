@@ -30,6 +30,13 @@
 		<java.version>25</java.version>
 		<json-schema-validator.version>1.5.9</json-schema-validator.version>
 		<bouncycastle.version>1.83</bouncycastle.version>
+
+		<!-- Plugin Versions -->
+		<license-maven-plugin.version>5.0.0</license-maven-plugin.version>
+
+		<!-- License Header Configuration -->
+		<license.owner>Callibrity, Inc.</license.owner>
+		<license.email>contactus@callibrity.com</license.email>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -118,6 +125,59 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 		</plugins>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>com.mycila</groupId>
+					<artifactId>license-maven-plugin</artifactId>
+					<version>${license-maven-plugin.version}</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>license</id>
+			<activation>
+				<activeByDefault>false</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>com.mycila</groupId>
+						<artifactId>license-maven-plugin</artifactId>
+						<configuration>
+							<properties>
+								<owner>${license.owner}</owner>
+								<email>${license.email}</email>
+							</properties>
+							<licenseSets>
+								<licenseSet>
+									<header>com/mycila/maven/plugin/license/templates/APACHE-2.txt</header>
+									<excludes>
+										<exclude>**/README</exclude>
+										<exclude>**/README.md</exclude>
+										<exclude>**/LICENSE</exclude>
+										<exclude>**/.gitignore</exclude>
+										<exclude>**/.gitattributes</exclude>
+										<exclude>**/mvnw</exclude>
+										<exclude>**/mvnw.cmd</exclude>
+										<exclude>**/.mvn/**</exclude>
+										<exclude>src/test/resources/**</exclude>
+										<exclude>src/main/resources/**</exclude>
+										<exclude>**/*.md</exclude>
+										<exclude>**/*.xml</exclude>
+										<exclude>**/*.yaml</exclude>
+										<exclude>**/*.properties</exclude>
+									</excludes>
+								</licenseSet>
+							</licenseSets>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>
