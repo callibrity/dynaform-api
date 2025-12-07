@@ -29,7 +29,6 @@ public class ExchangeEntity {
     @Id
     private String id;
 
-    @Lob
     @JdbcTypeCode(SqlTypes.JSON)
     private String schema;
 
