@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="001-create-exchanges-table" author="dynaform">
+        <createTable tableName="exchanges">
+            <column name="id" type="varchar(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="schema" type="${json.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="instructions" type="text"/>
+            <column name="public_key" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="encryption_scheme" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="access_mode" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="form_access_token_id" type="varchar(36)"/>
+            <column name="expires_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="002-create-encrypted-submissions-table" author="dynaform">
+        <createTable tableName="encrypted_submissions">
+            <column name="id" type="varchar(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="exchange_id" type="varchar(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="encryption_envelope" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="submitted_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="003-create-indexes" author="dynaform">
+        <createIndex indexName="idx_exchanges_form_access_token_id" tableName="exchanges">
+            <column name="form_access_token_id"/>
+        </createIndex>
+        <createIndex indexName="idx_exchanges_status_expires_at" tableName="exchanges">
+            <column name="status"/>
+            <column name="expires_at"/>
+        </createIndex>
+        <createIndex indexName="idx_encrypted_submissions_exchange_id" tableName="encrypted_submissions">
+            <column name="exchange_id"/>
+        </createIndex>
+        <createIndex indexName="idx_encrypted_submissions_expires_at" tableName="encrypted_submissions">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
