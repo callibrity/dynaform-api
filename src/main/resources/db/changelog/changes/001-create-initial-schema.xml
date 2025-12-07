@@ -47,7 +47,7 @@
             <column name="exchange_id" type="varchar(36)">
                 <constraints nullable="false"/>
             </column>
-            <column name="encryption_envelope" type="text">
+            <column name="encryption_envelope" type="${json.type}">
                 <constraints nullable="false"/>
             </column>
             <column name="submitted_at" type="timestamp">
