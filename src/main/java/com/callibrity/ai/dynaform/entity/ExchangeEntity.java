@@ -32,10 +32,8 @@ public class ExchangeEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     private String schema;
 
-    @Lob
     private String instructions;
 
-    @Lob
     private String publicKey;
 
     @Enumerated(EnumType.STRING)
