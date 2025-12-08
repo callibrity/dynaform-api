@@ -7,9 +7,15 @@
 
     <!-- Database-specific type definitions for PostgreSQL -->
     <property name="json.type" value="jsonb" dbms="postgresql"/>
+    <property name="long.text.type" value="text" dbms="postgresql"/>
+    <property name="version.type" value="bigint" dbms="postgresql"/>
+    <property name="instant.type" value="timestamp" dbms="postgresql"/>
 
     <!-- Database-specific type definitions for H2 -->
     <property name="json.type" value="json" dbms="h2"/>
+    <property name="long.text.type" value="varchar(10000)" dbms="h2"/>
+    <property name="version.type" value="bigint" dbms="h2"/>
+    <property name="instant.type" value="timestamp" dbms="h2"/>
 
     <include file="db/changelog/changes/001-create-initial-schema.xml"/>
 

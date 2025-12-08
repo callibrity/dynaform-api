@@ -20,7 +20,7 @@ package com.callibrity.ai.dynaform.dto;
  * Contains the token and URL for accessing the form.
  */
 public record CreateExchangeResponse(
-    String exchangeId,
-    String formAccessToken,
-    String formUrl
-) {}
+        String exchangeId,
+        String token
+) {
+}

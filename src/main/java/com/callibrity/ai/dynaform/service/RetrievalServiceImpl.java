@@ -16,8 +16,8 @@
 package com.callibrity.ai.dynaform.service;
 
 import com.callibrity.ai.dynaform.dto.EncryptedSubmissionResult;
-import com.callibrity.ai.dynaform.entity.EncryptedSubmissionEntity;
-import com.callibrity.ai.dynaform.repository.EncryptedSubmissionRepository;
+import com.callibrity.ai.dynaform.entity.Exchange;
+import com.callibrity.ai.dynaform.repository.ExchangeRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -25,25 +25,25 @@ import java.util.Optional;
 @Service
 public class RetrievalServiceImpl implements RetrievalService {
 
-    private final EncryptedSubmissionRepository submissionRepository;
+    private final ExchangeRepository exchangeRepository;
 
-    public RetrievalServiceImpl(EncryptedSubmissionRepository submissionRepository) {
-        this.submissionRepository = submissionRepository;
+    public RetrievalServiceImpl(ExchangeRepository exchangeRepository) {
+        this.exchangeRepository = exchangeRepository;
     }
 
     @Override
     public Optional<EncryptedSubmissionResult> getEncryptedSubmission(String exchangeId) {
-        return submissionRepository.findByExchangeId(exchangeId)
-                .map(this::toEncryptedSubmissionResult);
-    }
-
-    private EncryptedSubmissionResult toEncryptedSubmissionResult(EncryptedSubmissionEntity entity) {
-        return new EncryptedSubmissionResult(
-                entity.getId(),
-                entity.getExchangeId(),
-                entity.getEncryptionEnvelope(),
-                entity.getSubmittedAt(),
-                entity.getExpiresAt()
-        );
+        return exchangeRepository.findById(exchangeId)
+                .filter(exchange -> exchange.getSubmission() != null)
+                .map(exchange -> {
+                    var submission = exchange.getSubmission();
+                    return new EncryptedSubmissionResult(
+                            submission.getId(),
+                            exchangeId,
+                            submission.getEncryptionEnvelope(),
+                            submission.getCreatedAt(),
+                            exchange.getExpiresAt()
+                    );
+                });
     }
 }

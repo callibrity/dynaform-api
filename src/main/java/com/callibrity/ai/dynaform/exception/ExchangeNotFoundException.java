@@ -13,10 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.callibrity.ai.dynaform.entity;
+package com.callibrity.ai.dynaform.exception;
 
-public enum ExchangeStatus {
-    AWAITING_INPUT,
-    COMPLETED,
-    EXPIRED
+/**
+ * Exception thrown when an exchange is not found.
+ */
+public class ExchangeNotFoundException extends RuntimeException {
+
+    public ExchangeNotFoundException(String exchangeId) {
+        super("Exchange not found: " + exchangeId);
+    }
 }

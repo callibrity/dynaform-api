@@ -15,6 +15,9 @@
  */
 package com.callibrity.ai.dynaform.service;
 
+
+import tools.jackson.databind.JsonNode;
+
 /**
  * Service for validating JSON data against JSON schemas.
  */
@@ -27,7 +30,7 @@ public interface SchemaValidationService {
      * @param dataJson The JSON data to validate
      * @throws com.callibrity.ai.dynaform.exception.SchemaValidationException if validation fails
      */
-    void validate(String schemaJson, String dataJson);
+    void validate(JsonNode schemaJson, JsonNode dataJson);
 
     /**
      * Validates that a JSON schema is well-formed and valid.
@@ -35,5 +38,5 @@ public interface SchemaValidationService {
      * @param schemaJson The JSON schema to validate
      * @throws IllegalArgumentException if the schema is invalid
      */
-    void validateSchema(String schemaJson);
+    void validateSchema(JsonNode schemaJson);
 }

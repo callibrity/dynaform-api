@@ -32,7 +32,7 @@ import java.util.Base64;
  * RSA-OAEP envelope encryptor.
  * Uses RSA-OAEP-4096 for key encapsulation and AES-256-GCM for data encryption.
  */
-public class RsaOaepEnvelopeEncryptor implements EnvelopeEncryptor {
+public final class RsaOaepEnvelopeEncryptor implements EnvelopeEncryptor {
 
     private static final String RSA_ALGORITHM = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding";
     private static final String AES_ALGORITHM = "AES/GCM/NoPadding";

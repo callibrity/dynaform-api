@@ -15,9 +15,11 @@
  */
 package com.callibrity.ai.dynaform.dto;
 
+import tools.jackson.databind.JsonNode;
+
 /**
  * Request DTO for submitting form data.
  */
 public record SubmitFormRequest(
-    String formData  // JSON string containing the form data to be validated and encrypted
+        JsonNode formData  // JSON string containing the form data to be validated and encrypted
 ) {}

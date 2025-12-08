@@ -15,9 +15,21 @@
  */
 package com.callibrity.ai.dynaform.crypto;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
 /**
  * Marker interface for encryption envelope types.
  * Each encryption scheme defines its own envelope structure as a record.
  */
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "type"
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = MlKemEnvelope.class, name = "mlkem"),
+        @JsonSubTypes.Type(value = AesGcmEnvelope.class, name = "aesgcm")
+})
 public interface EncryptionEnvelope {
 }

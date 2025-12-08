@@ -16,13 +16,13 @@
 package com.callibrity.ai.dynaform.service;
 
 import com.callibrity.ai.dynaform.exception.SchemaValidationException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.networknt.schema.JsonSchema;
+
+import com.networknt.schema.InputFormat;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion;
 import com.networknt.schema.ValidationMessage;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Set;
@@ -31,31 +31,33 @@ import java.util.stream.Collectors;
 @Service
 public class SchemaValidationServiceImpl implements SchemaValidationService {
 
-    private final ObjectMapper objectMapper;
+// ------------------------------ FIELDS ------------------------------
+
     private final JsonSchemaFactory schemaFactory;
 
+// --------------------------- CONSTRUCTORS ---------------------------
+
     public SchemaValidationServiceImpl() {
-        this.objectMapper = new ObjectMapper();
         this.schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V7);
     }
 
+// ------------------------ INTERFACE METHODS ------------------------
+
+// --------------------- Interface SchemaValidationService ---------------------
+
     @Override
-    public void validate(String schemaJson, String dataJson) {
+    public void validate(JsonNode schemaNode, JsonNode dataNode) {
         try {
             // Parse schema
-            JsonNode schemaNode = objectMapper.readTree(schemaJson);
-            JsonSchema schema = schemaFactory.getSchema(schemaNode);
-
-            // Parse data
-            JsonNode dataNode = objectMapper.readTree(dataJson);
+            var schema = schemaFactory.getSchema(schemaNode.toString());
 
             // Validate
-            Set<ValidationMessage> errors = schema.validate(dataNode);
+            Set<ValidationMessage> errors = schema.validate(dataNode.toString(), InputFormat.JSON);
 
             if (!errors.isEmpty()) {
-                List<String> errorMessages = errors.stream()
+                var errorMessages = errors.stream()
                         .map(ValidationMessage::getMessage)
-                        .collect(Collectors.toList());
+                        .toList();
 
                 throw new SchemaValidationException(
                         "JSON data validation failed: " + errorMessages.size() + " error(s)",
@@ -70,13 +72,13 @@ public class SchemaValidationServiceImpl implements SchemaValidationService {
     }
 
     @Override
-    public void validateSchema(String schemaJson) {
+    public void validateSchema(JsonNode schemaNode) {
         try {
-            JsonNode schemaNode = objectMapper.readTree(schemaJson);
             // Attempt to create a schema - this will fail if the schema is invalid
-            schemaFactory.getSchema(schemaNode);
+            schemaFactory.getSchema(schemaNode.toString());
         } catch (Exception e) {
             throw new IllegalArgumentException("Invalid JSON schema: " + e.getMessage(), e);
         }
     }
+
 }

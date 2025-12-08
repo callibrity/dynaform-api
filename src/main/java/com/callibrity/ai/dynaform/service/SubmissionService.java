@@ -15,7 +15,8 @@
  */
 package com.callibrity.ai.dynaform.service;
 
-import com.callibrity.ai.dynaform.crypto.EncryptionEnvelope;
+
+import tools.jackson.databind.JsonNode;
 
 /**
  * Service for handling form submissions:
@@ -34,12 +35,11 @@ public interface SubmissionService {
      *
      * @param exchangeId The exchange ID
      * @param formData The form data as JSON string
-     * @return The encryption envelope containing the encrypted data
      * @throws IllegalArgumentException if the exchange doesn't exist or is not in AWAITING_INPUT status
      * @throws IllegalStateException if the exchange has expired
      * @throws com.callibrity.ai.dynaform.exception.SchemaValidationException if the data doesn't match the schema
      */
-    EncryptionEnvelope submitForm(String exchangeId, String formData);
+    void submitForm(String exchangeId, JsonNode formData);
 
     /**
      * Checks if a submission already exists for an exchange.

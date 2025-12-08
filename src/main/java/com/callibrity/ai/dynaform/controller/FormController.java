@@ -17,13 +17,18 @@ package com.callibrity.ai.dynaform.controller;
 
 import com.callibrity.ai.dynaform.dto.FormSchemaResponse;
 import com.callibrity.ai.dynaform.dto.SubmitFormRequest;
-import com.callibrity.ai.dynaform.dto.SubmitFormResponse;
-import com.callibrity.ai.dynaform.entity.ExchangeEntity;
+import com.callibrity.ai.dynaform.entity.Exchange;
+import com.callibrity.ai.dynaform.exception.ExchangeNotFoundException;
 import com.callibrity.ai.dynaform.service.ExchangeService;
+import com.callibrity.ai.dynaform.service.OpaqueTokenService;
 import com.callibrity.ai.dynaform.service.SubmissionService;
-import com.callibrity.ai.dynaform.service.TokenService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.callibrity.ai.dynaform.service.TokenValidationException;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller for form UI interactions.
@@ -35,72 +40,51 @@ public class FormController {
 
     private final ExchangeService exchangeService;
     private final SubmissionService submissionService;
-    private final TokenService tokenService;
+    private final OpaqueTokenService opaqueTokenService;
 
     public FormController(
             ExchangeService exchangeService,
             SubmissionService submissionService,
-            TokenService tokenService) {
+            OpaqueTokenService opaqueTokenService) {
         this.exchangeService = exchangeService;
         this.submissionService = submissionService;
-        this.tokenService = tokenService;
+        this.opaqueTokenService = opaqueTokenService;
     }
 
     /**
      * Retrieves form schema and details for a given exchange.
-     * GET /forms/{exchangeId}?token=...
+     * GET /forms?token=...
+     * The exchangeId is extracted from the opaque token.
      */
-    @GetMapping("/{exchangeId}")
-    public ResponseEntity<FormSchemaResponse> getFormSchema(
-            @PathVariable String exchangeId,
-            @RequestParam String token) {
-
-        // Validate token
-        try {
-            var formAccessToken = tokenService.validateToken(token);
-            if (!formAccessToken.getExchangeId().equals(exchangeId)) {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            // Return 404 on invalid token (security requirement - don't leak existence)
-            return ResponseEntity.notFound().build();
-        }
+    @GetMapping
+    public FormSchemaResponse getFormSchema(@RequestParam String token) throws TokenValidationException {
+        // Validate token and extract exchangeId
+        var exchangeId = opaqueTokenService.validateAndExtractExchangeId(token);
 
         // Retrieve exchange
-        return exchangeService.getExchangeById(exchangeId)
-                .map(this::toFormSchemaResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Exchange exchange = exchangeService.getExchangeById(exchangeId)
+                .orElseThrow(() -> new ExchangeNotFoundException(exchangeId));
+
+        return toFormSchemaResponse(exchange);
     }
 
     /**
      * Submits form data for an exchange.
-     * POST /forms/{exchangeId}/submit
+     * POST /forms/submit?token=...
+     * The exchangeId is extracted from the opaque token.
      */
-    @PostMapping("/{exchangeId}/submit")
-    public ResponseEntity<SubmitFormResponse> submitForm(
-            @PathVariable String exchangeId,
-            @RequestBody SubmitFormRequest request) {
+    @PostMapping("/submit")
+    public void submitForm(@RequestParam String token, @RequestBody SubmitFormRequest request) throws TokenValidationException {
+        var exchangeId = opaqueTokenService.validateAndExtractExchangeId(token);
 
-        // Submit form (this validates, encrypts, and stores)
         submissionService.submitForm(exchangeId, request.formData());
-
-        SubmitFormResponse response = new SubmitFormResponse(
-                exchangeId,
-                "Form submitted successfully"
-        );
-
-        return ResponseEntity.ok(response);
     }
 
-    private FormSchemaResponse toFormSchemaResponse(ExchangeEntity exchange) {
+    private FormSchemaResponse toFormSchemaResponse(Exchange exchange) {
         return new FormSchemaResponse(
                 exchange.getId(),
                 exchange.getSchema(),
-                exchange.getInstructions(),
-                exchange.getPublicKey(),
-                exchange.getEncryptionScheme(),
-                exchange.getAccessMode()
+                exchange.getInstructions()
         );
     }
 }

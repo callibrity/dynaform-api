@@ -29,7 +29,7 @@ import java.util.Base64;
  * NOTE: This is a stub implementation. Real ML-KEM implementation requires
  * a post-quantum cryptography library like Bouncy Castle with PQC support.
  */
-public class MlKemEnvelopeEncryptor implements EnvelopeEncryptor {
+public final class MlKemEnvelopeEncryptor implements EnvelopeEncryptor {
 
     private static final String AES_ALGORITHM = "AES/GCM/NoPadding";
     private static final int AES_KEY_SIZE = 256;

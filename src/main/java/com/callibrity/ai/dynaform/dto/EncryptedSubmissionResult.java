@@ -15,6 +15,8 @@
  */
 package com.callibrity.ai.dynaform.dto;
 
+import com.callibrity.ai.dynaform.crypto.EncryptionEnvelope;
+
 import java.time.Instant;
 
 /**
@@ -24,7 +26,7 @@ import java.time.Instant;
 public record EncryptedSubmissionResult(
     String submissionId,
     String exchangeId,
-    String encryptionEnvelope,  // JSON string containing the encryption envelope
+    EncryptionEnvelope encryptionEnvelope,
     Instant submittedAt,
     Instant expiresAt
 ) {}

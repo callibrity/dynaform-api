@@ -23,7 +23,7 @@ package com.callibrity.ai.dynaform.crypto;
  * 3. Encrypt the symmetric key with the recipient's public key
  * 4. Return the encryption envelope
  */
-public interface EnvelopeEncryptor {
+public sealed interface EnvelopeEncryptor permits MlKemEnvelopeEncryptor, RsaOaepEnvelopeEncryptor {
 
     /**
      * Encrypts plaintext data using envelope encryption.

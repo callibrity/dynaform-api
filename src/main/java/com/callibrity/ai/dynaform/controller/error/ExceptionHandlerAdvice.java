@@ -15,6 +15,7 @@
  */
 package com.callibrity.ai.dynaform.controller.error;
 
+import com.callibrity.ai.dynaform.exception.ExchangeNotFoundException;
 import com.callibrity.ai.dynaform.exception.InvalidTokenException;
 import com.callibrity.ai.dynaform.exception.SchemaValidationException;
 import com.callibrity.ai.dynaform.service.TokenValidationException;
@@ -65,7 +66,7 @@ public class ExceptionHandlerAdvice {
         return problemDetail;
     }
 
-    @ExceptionHandler({InvalidTokenException.class, TokenValidationException.class})
+    @ExceptionHandler({InvalidTokenException.class, TokenValidationException.class, ExchangeNotFoundException.class})
     public ProblemDetail handleTokenException(Exception e) {
         // Return 404 to avoid leaking existence of exchanges (security requirement)
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Resource not found");
